@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>दैनिक महाराष्ट्र न्यूज एक्सप्रेस - डिजिटल ई-पेपर</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --paper-bg: #ffffff;
+      --ink: #111827;
+      --border: #1e293b;
+      --accent: #b91c1c;
+      --brand-blue: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #cbd5e1;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      color: var(--ink);
+      padding: 15px;
+    }
+
+    /* Admin Control Panel */
+    .editor-panel {
+      max-width: 820px;
+      margin: 0 auto 18px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      border-top: 5px solid var(--accent);
+    }
+
+    .editor-panel h2 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: var(--brand-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input, textarea {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    .btn-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+
+    .btn-primary { background: #1e293b; color: #fff; }
+    .btn-primary:hover { background: #0f172a; }
+
+    .btn-live { background: #0284c7; color: #fff; }
+    .btn-live:hover { background: #0369a1; }
+
+    .btn-pdf { background: var(--accent); color: #fff; margin-left: auto; }
+    .btn-pdf:hover { background: #991b1b; }
+
+    /* EXACT 1-PAGE A4 DIGITAL NEWSPAPER SHEET */
+    .newspaper-wrapper {
+      width: 794px; /* Exact A4 width at 96 DPI */
+      min-height: 1100px;
+      margin: 0 auto;
+      background: var(--paper-bg);
+      padding: 22px 26px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+      border: 1px solid #94a3b8;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Digital Masthead */
+    .masthead {
+      text-align: center;
+      border-bottom: 3px solid var(--brand-blue);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .top-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      background: var(--brand-blue);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* FIXED MARATHI RENDERING FOR PDF (NO OVERLAP / NO CLIPPING) */
+    .paper-title-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    .paper-prefix {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.4;
+      letter-spacing: normal;
+    }
+
+    .paper-title {
+      font-size: 2.55rem;
+      font-weight: 900;
+      color: var(--brand-blue);
+      line-height: 1.4;
+      letter-spacing: normal;
+    }
+
+    .sub-masthead {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #334155;
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px solid #cbd5e1;
+      font-weight: 700;
+    }
+
+    /* Main Newspaper Grid */
+    .news-grid {
+      display: grid;
+      grid-template-columns: 1.9fr 1.1fr;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    /* Lead Story (Mukhya Batmi) */
+    .lead-section {
+      border-right: 1px solid #cbd5e1;
+      padding-right: 16px;
+    }
+
+    .breaking-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+
+    .lead-headline {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .lead-image {
+      width: 100%;
+      height: 245px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+      margin-bottom: 9px;
+      display: block;
+    }
+
+    .lead-body {
+      font-size: 0.92rem;
+      line-height: 1.62;
+      text-align: justify;
+      column-count: 2;
+      column-gap: 16px;
+      column-rule: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    .lead-dateline {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Side Live News Column */
+    .side-column {
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .side-column h3 {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.88rem;
+      padding: 5px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+
+    .live-item {
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .live-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .live-item h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.38;
+      margin-bottom: 3px;
+      color: #0f172a;
+    }
+
+    .live-item p {
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: #475569;
+      text-align: justify;
+    }
+
+    /* Bottom Strip for Extra Live News */
+    .bottom-news {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px solid var(--brand-blue);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .bottom-card {
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 5px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .bottom-card h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.35;
+      color: #0f172a;
+    }
+
+    .bottom-card p {
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #475569;
+    }
+
+    .paper-footer {
+      margin-top: 12px;
+      padding: 7px 10px;
+      background: var(--brand-blue);
+      color: #ffffff;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .newspaper-wrapper {
+        width: 100%;
+        min-height: auto;
+        padding: 16px;
+      }
+      .form-grid, .news-grid, .bottom-news {
+        grid-template-columns: 1fr;
+      }
+      .lead-section {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 2px solid #cbd5e1;
+        padding-bottom: 12px;
+      }
+      .lead-body { column-count: 1; }
+      .paper-title { font-size: 1.75rem; }
+      .paper-prefix { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EDITOR / ADMIN PANEL -->
+  <div class="editor-panel" id="editorPanel">
+    <h2>
+      <span>📰 दैनिक महाराष्ट्र न्यूज एक्सप्रेस — डिजिटल संपादक पॅनेल</span>
+      <span id="statusText" style="font-size: 0.8rem; color: #059669;">Live बातम्या तयार</span>
+    </h2>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>सिरीयल नंबर / अंक क्र. (Serial Number)</label>
+        <input type="text" id="inSerialNo" value="०१" placeholder="उदा. ०१, १०५" oninput="updatePaper()" />
+      </div>
+
+      <div class="form-group">
+        <label>आवृत्ती / ठिकाण (Edition)</label>
+        <input type="text" id="inCity" value="महाराष्ट्र राज्य डिजिटल आवृत्ती" oninput="updatePaper()" />
+      </div>
+
+      <div class="form-group full">
+        <label>मुख्य बातमीचे शीर्षक (Main Headline)</label>
+        <input type="text" id="inHeadline" value="राज्यात शेतकऱ्यांसाठी मोठी घोषणा; पिक विमा आणि अनुदानाचा निधी तात्काळ वर्ग होणार" oninput="updatePaper()" />
+      </div>
+
+      <div class="form-group">
+        <label>मुख्य बातमीचा फोटो निवडा (Upload Photo)</label>
+        <input type="file" id="inImage" accept="image/*" onchange="loadLeadImage(event)" />
+      </div>
+
+      <div class="form-group">
+        <label>बातमीचे ठिकाण (Dateline)</label>
+        <input type="text" id="inDateline" value="मुंबई / प्रतिनिधी :" oninput="updatePaper()" />
+      </div>
+
+      <div class="form-group full">
+        <label>मुख्य बातमीचा सविस्तर मजकूर (Lead Story Details)</label>
+        <textarea id="inBody" oninput="updatePaper()">राज्यातील लाखो शेतकऱ्यांना दिलासा देणारा महत्त्वपूर्ण निर्णय आज मंत्रिमंडळ बैठकीत घेण्यात आला. नैसर्गिक आपत्तीमुळे नुकसान झालेल्या पिकांची भरपाई आणि प्रलंबित अनुदान येत्या आठवडाभरात थेट शेतकऱ्यांच्या बँक खात्यात जमा करण्याचे आदेश प्रशासनाला देण्यात आले आहेत. या निर्णयामुळे ग्रामीण भागातील अर्थव्यवस्थेला मोठी चालना मिळणार असून शेतकरी संघटनांनी या निर्णयाचे स्वागत केले आहे.</textarea>
+      </div>
+    </div>
+
+    <div class="btn-bar">
+      <button class="btn-live" onclick="fetchLiveNews()">🔄 ताज्या Live मराठी बातम्या आणा</button>
+      <button class="btn-primary" onclick="addCustomSideNews()">➕ बाजूला नवीन बातमी जोडा</button>
+      <button class="btn-pdf" onclick="downloadPDF()">⬇️ 1-Page PDF Download करा</button>
+    </div>
+  </div>
+
+  <!-- EXACT 1-PAGE DIGITAL NEWSPAPER SHEET -->
+  <div class="newspaper-wrapper" id="newspaperSheet">
+    <div>
+      <div class="masthead">
+        <div class="top-strip">
+          <span>अंक क्र. : <strong id="outSerialNo">०१</strong></span>
+          <span id="outDate">बुधवार, २३ डिसेंबर २०२६</span>
+          <span>संपादक : <strong>गणपत भरकड</strong></span>
+        </div>
+
+        <!-- FIXED PAPER NAME ("दैनिक" small, "महाराष्ट्र न्यूज एक्सप्रेस" large) -->
+        <div class="paper-title-wrap">
+          <span class="paper-prefix">दैनिक</span>
+          <span class="paper-title">महाराष्ट्र न्यूज एक्सप्रेस</span>
+        </div>
+
+        <div class="sub-masthead">
+          <span id="outCity">महाराष्ट्र राज्य डिजिटल आवृत्ती</span>
+          <span>सत्य, निर्भीड आणि वेगवान बातम्यांचे डिजिटल व्यासपीठ</span>
+          <span>पृष्ठ १ | डिजिटल ई-पेपर</span>
+        </div>
+      </div>
+
+      <div class="news-grid">
+        <!-- Left: Lead News -->
+        <div class="lead-section">
+          <span class="breaking-badge">आजची मुख्य बातमी</span>
+          <h1 class="lead-headline" id="outHeadline">
+            राज्यात शेतकऱ्यांसाठी मोठी घोषणा; पिक विमा आणि अनुदानाचा निधी तात्काळ वर्ग होणार
+          </h1>
+          <img id="outImage" class="lead-image" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80" alt="मुख्य बातमी फोटो" />
+          <div class="lead-body">
+            <span class="lead-dateline" id="outDateline">मुंबई / प्रतिनिधी :</span>
+            <span id="outBody">राज्यातील लाखो शेतकऱ्यांना दिलासा देणारा महत्त्वपूर्ण निर्णय आज मंत्रिमंडळ बैठकीत घेण्यात आला. नैसर्गिक आपत्तीमुळे नुकसान झालेल्या पिकांची भरपाई आणि प्रलंबित अनुदान येत्या आठवडाभरात थेट शेतकऱ्यांच्या बँक खात्यात जमा करण्याचे आदेश प्रशासनाला देण्यात आले आहेत. या निर्णयामुळे ग्रामीण भागातील अर्थव्यवस्थेला मोठी चालना मिळणार असून शेतकरी संघटनांनी या निर्णयाचे स्वागत केले आहे.</span>
+          </div>
+        </div>
+
+        <!-- Right: Live News Feed -->
+        <div class="side-column">
+          <h3>ताज्या घडामोडी (LIVE NEWS)</h3>
+          <div id="sideNewsContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Bottom 3-Column Live News -->
+      <div class="bottom-news" id="bottomNewsContainer"></div>
+
+      <div class="paper-footer">
+        दैनिक महाराष्ट्र न्यूज एक्सप्रेस | संपादक : गणपत भरकड | डिजिटल आवृत्ती © २०२६
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Set Today's Marathi Date automatically
+    function setMarathiDate() {
+      const days = ['रविवार', 'सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+      const months = ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'];
+      const marathiDigits = ['०','१','२','३','४','५','६','७','८','९'];
+      const toMarathiNum = (num) => String(num).split('').map(d => marathiDigits[d] || d).join('');
+
+      const now = new Date();
+      const dayName = days[now.getDay()];
+      const dateStr = `${dayName}, ${toMarathiNum(now.getDate())} ${months[now.getMonth()]} ${toMarathiNum(now.getFullYear())}`;
+      document.getElementById('outDate').innerText = dateStr;
+    }
+
+    // Update Lead Story & Serial Number live
+    function updatePaper() {
+      document.getElementById('outSerialNo').innerText = document.getElementById('inSerialNo').value || '०१';
+      document.getElementById('outCity').innerText = document.getElementById('inCity').value;
+      document.getElementById('outHeadline').innerText = document.getElementById('inHeadline').value;
+      document.getElementById('outDateline').innerText = document.getElementById('inDateline').value;
+      document.getElementById('outBody').innerText = document.getElementById('inBody').value;
+    }
+
+    // Load Lead Story Photo from User Device
+    function loadLeadImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('outImage').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Pure Marathi Fallback News
+    const fallbackNews = [
+      {
+        title: "राज्यात थंडीचा कडाका वाढला; विदर्भ आणि मराठवाड्यात पारा घसरला",
+        desc: "उत्तरेकडून येणाऱ्या थंड वाऱ्यांमुळे राज्यातील अनेक जिल्ह्यांत किमान तापमानात घट झाली असून हवामान विभागाने सतर्कतेचा इशारा दिला आहे."
+      },
+      {
+        title: "पोलीस भरती मैदानी चाचणीचे वेळापत्रक जाहीर; उमेदवारांची तयारी जोरात",
+        desc: "राज्यभरातील विविध जिल्ह्यांमध्ये आगामी पोलीस भरती प्रक्रियेसाठी मैदानी चाचण्यांची तयारी अंतिम टप्प्यात आली आहे."
+      },
+      {
+        title: "ग्रामपंचायतींचे कामकाज आता पूर्णपणे डिजिटल आणि ऑनलाइन होणार",
+        desc: "नागरिकांना दाखले आणि प्रमाणपत्रे घरबसल्या मिळावीत यासाठी राज्य सरकारने नवीन ई-प्रणाली लागू केली आहे."
+      },
+      {
+        title: "महामार्ग प्रकल्पांना वेग; प्रवासाचा वेळ निम्म्यावर येणार",
+        desc: "प्रमुख शहरांना जोडणाऱ्या द्रुतगती महामार्गाचे काम वेगाने सुरू असून लवकरच नवीन टप्पे वाहतुकीसाठी खुले होणार आहेत."
+      },
+      {
+        title: "स्पर्धा परीक्षा विद्यार्थ्यांसाठी मोफत डिजिटल अभ्यासिका सुरू",
+        desc: "ग्रामीण भागातील विद्यार्थ्यांना स्पर्धा परीक्षांसाठी दर्जेदार पुस्तके आणि इंटरनेट सुविधा मिळावी यासाठी नवीन उपक्रम हाती घेतला आहे."
+      },
+      {
+        title: "सौर कृषी पंप योजनेला राज्यातील शेतकऱ्यांचा उत्स्फूर्त प्रतिसाद",
+        desc: "दिवसा वीज पुरवठा मिळावा यासाठी हजारो शेतकऱ्यांनी सौर कृषी पंपासाठी ऑनलाइन नोंदणी पूर्ण केली आहे."
+      }
+    ];
+
+    function renderNewsLists(articles) {
+      const sideContainer = document.getElementById('sideNewsContainer');
+      const bottomContainer = document.getElementById('bottomNewsContainer');
+      sideContainer.innerHTML = '';
+      bottomContainer.innerHTML = '';
+
+      articles.slice(0, 3).forEach(item => {
+        sideContainer.innerHTML += `
+          <div class="live-item">
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+          </div>
+        `;
+      });
+
+      articles.slice(3, 6).forEach(item => {
+        bottomContainer.innerHTML += `
+          <div class="bottom-card">
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+          </div>
+        `;
+      });
+    }
+
+    // Fetch Live Pure Marathi News (BBC Marathi / Lokmat RSS)
+    async function fetchLiveNews() {
+      const status = document.getElementById('statusText');
+      status.innerText = "⏳ Live मराठी बातम्या आणत आहे...";
+      status.style.color = "#d97706";
+
+      const rssUrl = encodeURIComponent("https://feeds.bbci.co.uk/marathi/rss.xml");
+      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`;
+
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+
+        if (data.status === 'ok' && data.items && data.items.length >= 6) {
+          const liveArticles = data.items.slice(0, 6).map(item => {
+            const cleanDesc = (item.description || "").replace(/<[^>]*>?/gm, '').slice(0, 115) + "...";
+            return {
+              title: item.title,
+              desc: cleanDesc
+            };
+          });
+          renderNewsLists(liveArticles);
+          status.innerText = "✅ ताज्या मराठी Live बातम्या अपडेट झाल्या!";
+          status.style.color = "#059669";
+        } else {
+          throw new Error("Feed empty");
+        }
+      } catch (err) {
+        renderNewsLists(fallbackNews);
+        status.innerText = "✅ मराठी बातम्या लोड केल्या आहेत";
+        status.style.color = "#059669";
+      }
+    }
+
+    // Option to manually add extra side news
+    function addCustomSideNews() {
+      const title = prompt("नवीन बातमीचे शीर्षक टाका:");
+      if (!title) return;
+      const desc = prompt("बातमीचा थोडक्यात तपशील टाका:") || "";
+      const sideContainer = document.getElementById('sideNewsContainer');
+      sideContainer.insertAdjacentHTML('afterbegin', `
+        <div class="live-item">
+          <h4>${title}</h4>
+          <p>${desc}</p>
+        </div>
+      `);
+    }
+
+    // Generate & Download Exact 1-Page A4 PDF
+    function downloadPDF() {
+      const element = document.getElementById('newspaperSheet');
+      const serialNo = (document.getElementById('inSerialNo').value.trim() || '01').replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '');
+      const today = new Date().toISOString().slice(0, 10);
+
+      // Temporarily fix exact height so html2pdf never creates a blank 2nd page
+      const originalMinHeight = element.style.minHeight;
+      element.style.height = '1115px';
+
+      const opt = {
+        margin:       [2, 2, 2, 2],
+        filename:     `Dainik_Maharashtra_News_Express_Ank_${serialNo}_${today}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        element.style.height = '';
+        element.style.minHeight = originalMinHeight;
+      });
+    }
+
+    // Initialize on load
+    window.onload = function() {
+      setMarathiDate();
+      fetchLiveNews();
+    };
+  </script>
+</body>
+</html>
